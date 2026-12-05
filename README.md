@@ -4,11 +4,15 @@
 
 ## 📥 Скачать SignalVision 1.0
 
+[![Скачивания релизов](https://img.shields.io/github/downloads/prostokosmosjk-art/SignalVision/total?label=Downloads&color=2563eb)](https://github.com/prostokosmosjk-art/SignalVision/releases)
+
+**[Скачать SignalVision_v1.00.apk](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0/SignalVision_v1.00.apk)** (0,98 МиБ)
+
+[Страница релизов](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Резервная страница APK](https://github.com/prostokosmosjk-art/SignalVision/blob/main/SignalVision_v1.00.apk)
+
 Актуальная версия: **1.0** (06.12.2026).
 
-[Файлы проекта и APK](https://github.com/prostokosmosjk-art/SignalVision) · [Релизы](https://github.com/prostokosmosjk-art/SignalVision/releases)
-
-APK будет добавлен разработчиком. После загрузки установите APK на совместимое Android-устройство.
+Основная ссылка и счётчик работают после публикации APK в GitHub Releases. Для учёта скачиваний используйте основную ссылку, а не резервную.
 
 ## Основные возможности
 
