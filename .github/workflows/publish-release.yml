@@ -1,0 +1,27 @@
+name: Publish SignalVision 1.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s SignalVision_v1.00.apk
+          if gh release view v1.0 >/dev/null 2>&1; then
+            if ! gh release view v1.0 --json assets --jq '.assets[].name' | grep -Fxq 'SignalVision_v1.00.apk'; then
+              gh release upload v1.0 SignalVision_v1.00.apk
+            fi
+          else
+            gh release create v1.0 SignalVision_v1.00.apk --target "$GITHUB_SHA" --title "SignalVision 1.0" --notes "Первый публичный релиз. Android 8.0+. Пространственный анализ Wi-Fi, радиокарты, гибридное позиционирование и USB Wi-Fi. Подробности и ограничения — в README."
+          fi
