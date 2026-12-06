@@ -1,6 +1,6 @@
 # SignalVision
 
-**SignalVision** — приложение для пространственного исследования Wi-Fi-сигналов, построения радиокарт, расчёта вероятного расположения источников сигнала гибридного позиционирования смартфона и геонапоминаний по GPS и Wi-Fi. Поддерживает встроенный Wi-Fi и совместимые внешние USB Wi-Fi-адаптеры через OTG без ROOT.
+**SignalVision** — приложение для пространственного исследования Wi-Fi-сигналов, построения радиокарт, расчёта вероятного расположения источников сигнала, гибридного позиционирования смартфона и геонапоминаний по GPS и Wi-Fi. Поддерживает встроенный Wi-Fi и совместимые внешние USB Wi-Fi-адаптеры через OTG без ROOT.
 
 ## 📥 Скачать SignalVision
 
@@ -16,6 +16,9 @@
 | 1.0 | [SignalVision_v1.00.apk](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0/SignalVision_v1.00.apk) | Первый публичный релиз, около 318 КиБ |
 
 [Все релизы GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054) · [Пост обновления 1.0.3](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146385624)
+
+
+> Ссылка на APK 1.0.3 ведёт непосредственно к файлу в репозитории; счётчик скачиваний GitHub Releases не учитывает такие загрузки.
 
 ## Основные возможности
 
