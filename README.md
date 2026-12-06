@@ -6,12 +6,14 @@
 
 Актуальная версия: **1.0.1** (06.12.2026).
 
+[![Скачивания релизов](https://img.shields.io/github/downloads/prostokosmosjk-art/SignalVision/total?label=Downloads&color=2563eb)](https://github.com/prostokosmosjk-art/SignalVision/releases)
+
 | Версия | APK | Описание |
 |---|---|---|
-| **1.0.1** | [SignalVision_v1.0.1.apk](https://raw.githubusercontent.com/prostokosmosjk-art/SignalVision/main/SignalVision_v1.0.1.apk) | Актуальная версия, около 318 КиБ |
-| 1.0 | [SignalVision_v1.0.apk](https://raw.githubusercontent.com/prostokosmosjk-art/SignalVision/main/SignalVision_v1.0.apk) | Первый публичный релиз, около 318 КиБ |
+| **1.0.1** | [SignalVision_v1.0.1.apk](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.1/SignalVision_v1.0.1.apk) | Актуальная версия, около 318 КиБ |
+| 1.0 | [SignalVision_v1.00.apk](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0/SignalVision_v1.00.apk) | Первый публичный релиз, около 318 КиБ |
 
-[Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054) · [Пост обновления 1.0.1](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146373560)
+[Все релизы GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054) · [Пост обновления 1.0.1](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146373560)
 
 ## Основные возможности
 
