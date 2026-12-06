@@ -1,10 +1,10 @@
-name: Publish SignalVision releases
+name: Publish SignalVision release
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_v*.apk'
+      - 'SignalVision_v1.0.4.apk'
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,37 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Publish APKs
+      - name: Publish current public APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -s SignalVision_v1.0.apk
-          test -s SignalVision_v1.0.1.apk
-          work="$(mktemp -d)"
-          trap 'rm -rf "$work"' EXIT
-          # Preserve the original public v1.0 release asset URL.
-          cp SignalVision_v1.0.apk "$work/SignalVision_v1.00.apk"
-          publish() {
-            local tag="$1" file="$2" title="$3" notes="$4" name
-            name="$(basename "$file")"
-            if gh release view "$tag" >/dev/null 2>&1; then
-              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
-                mkdir -p "$work/check-$tag"
-                gh release download "$tag" --pattern "$name" --dir "$work/check-$tag"
-                if cmp -s "$file" "$work/check-$tag/$name"; then
-                  echo "$tag: APK unchanged"
-                else
-                  gh release upload "$tag" "$file" --clobber
-                fi
-              else
-                gh release upload "$tag" "$file"
-              fi
-            else
-              gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "$title" --notes "$notes"
-            fi
-          }
-          publish v1.0 "$work/SignalVision_v1.00.apk" "SignalVision 1.0" "Первый публичный релиз. Android 8.0+. Подробности и ограничения — в README."
-          publish v1.0.1 SignalVision_v1.0.1.apk "SignalVision 1.0.1" "Автоматическое USB-сканирование, обновлённое меню, оптимизация обработки радиоданных и разделение комнатного и резервного гибридного позиционирования. Android 8.0+. Подробности — в README."
-          test -s SignalVision_v1.0.2.apk
-          publish v1.0.2 SignalVision_v1.0.2.apk "SignalVision 1.0.2" "Накопительное уточнение расположения источников Wi-Fi, защита рассчитанных координат, калибровка шагомера, восстановление USB-приёма и сжатый экспорт CSV.GZ. Android 8.0+. Подробности — в README."
+          tag=v1.0.4
+          file=SignalVision_v1.0.4.apk
+          title="SignalVision 1.0.4"
+          notes="Автоматическое гибридное позиционирование при запуске, адаптивная оценка GPS, повышение достоверности радиокарты, собственный API-ключ Яндекс Карт и индивидуальное разрешение экспорта Wi-Fi. Радиоданные обрабатываются локально. Android 8.0+. Подробности и ограничения — в README."
+          test -s "$file"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$file" --clobber
+            gh release edit "$tag" --title "$title" --notes "$notes" --latest
+          else
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
+          fi
