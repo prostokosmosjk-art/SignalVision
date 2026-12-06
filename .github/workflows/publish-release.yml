@@ -48,3 +48,5 @@ jobs:
           }
           publish v1.0 "$work/SignalVision_v1.00.apk" "SignalVision 1.0" "Первый публичный релиз. Android 8.0+. Подробности и ограничения — в README."
           publish v1.0.1 SignalVision_v1.0.1.apk "SignalVision 1.0.1" "Автоматическое USB-сканирование, обновлённое меню, оптимизация обработки радиоданных и разделение комнатного и резервного гибридного позиционирования. Android 8.0+. Подробности — в README."
+          test -s SignalVision_v1.0.2.apk
+          publish v1.0.2 SignalVision_v1.0.2.apk "SignalVision 1.0.2" "Накопительное уточнение расположения источников Wi-Fi, защита рассчитанных координат, калибровка шагомера, восстановление USB-приёма и сжатый экспорт CSV.GZ. Android 8.0+. Подробности — в README."
