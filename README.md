@@ -6,7 +6,7 @@
 
 Актуальная публичная версия: **1.0.5** (08.12.2026) · Android 8.0+.
 
-**[Скачать SignalVision 1.0.5 Public APK](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_v1.0.5.apk)**
+**[Скачать SignalVision 1.0.5 Public APK](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.5/SignalVision_v1.0.5.apk)**
 
 [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054) · [Пост обновления 1.0.5](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146403905)
 
