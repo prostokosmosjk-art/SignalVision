@@ -24,10 +24,16 @@ jobs:
           tag=v1.0.4
           file=SignalVision_v1.0.4.apk
           title="SignalVision 1.0.4"
-          notes="Автоматическое гибридное позиционирование при запуске, адаптивная оценка GPS, повышение достоверности радиокарты, собственный API-ключ Яндекс Карт и индивидуальное разрешение экспорта Wi-Fi. Радиоданные обрабатываются локально. Android 8.0+. Подробности и ограничения — в README."
+          notes="Автоматическое гибридное позиционирование при запуске, адаптивная оценка GPS, повышение достоверности радиокарты, собственный API-ключ Яндекс Карт и экспорт всей сохранённой базы Wi-Fi или текущего фильтра карты в OPTIC, CSV и CSV.GZ. Пароли и данные базовых станций не экспортируются. Радиоданные обрабатываются локально. Android 8.0+. Подробности и ограничения — в README."
           test -s "$file"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$file" --clobber
+            local_digest="sha256:$(sha256sum "$file" | cut -d ' ' -f 1)"
+            remote_digest="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name == "SignalVision_v1.0.4.apk") | .digest')"
+            if [ "$local_digest" != "$remote_digest" ]; then
+              gh release upload "$tag" "$file" --clobber
+            else
+              echo "Release APK already matches; preserving existing asset."
+            fi
             gh release edit "$tag" --title "$title" --notes "$notes" --latest
           else
             gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
