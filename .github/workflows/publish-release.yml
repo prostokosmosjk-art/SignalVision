@@ -1,40 +1,55 @@
-name: Publish SignalVision release
+name: Publish SignalVision 1.0.5 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_v1.0.4.apk'
+      - 'SignalVision_v1.0.5.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: signalvision-publish
+  group: publish-signalvision-v1-0-5
   cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-      - name: Publish current public APK
-        env:
-          GH_TOKEN: ${{ github.token }}
+        with:
+          ref: main
+      - name: Verify and publish current APK
+        shell: bash
         run: |
           set -euo pipefail
-          tag=v1.0.4
-          file=SignalVision_v1.0.4.apk
-          title="SignalVision 1.0.4"
-          notes="Автоматическое гибридное позиционирование при запуске, адаптивная оценка GPS, повышение достоверности радиокарты, собственный API-ключ Яндекс Карт и экспорт всей сохранённой базы Wi-Fi или текущего фильтра карты в OPTIC, CSV и CSV.GZ. Пароли и данные базовых станций не экспортируются. Радиоданные обрабатываются локально. Android 8.0+. Подробности и ограничения — в README."
+          file='SignalVision_v1.0.5.apk'
+          tag='v1.0.5'
           test -s "$file"
+          test "$(git hash-object "$file")" = '43165044ee898c8a689eecb48d4220a6901d904f'
           if gh release view "$tag" >/dev/null 2>&1; then
-            local_digest="sha256:$(sha256sum "$file" | cut -d ' ' -f 1)"
-            remote_digest="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name == "SignalVision_v1.0.4.apk") | .digest')"
-            if [ "$local_digest" != "$remote_digest" ]; then
-              gh release upload "$tag" "$file" --clobber
-            else
-              echo "Release APK already matches; preserving existing asset."
-            fi
-            gh release edit "$tag" --title "$title" --notes "$notes" --latest
+            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
+            cmp "$file" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.5 Public' --notes 'Накопительные карты покрытия Wi-Fi и мобильной связи 2G–5G, спутник и гибрид Яндекс Карт, поиск и анализ Wi-Fi, лаборатория точности, расширенный обмен OPTIC и улучшения конфиденциальности. Публичная редакция; Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146403905' --latest
+          fi
+      - name: Update README download link after publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_v1.0.5.apk", "https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.5/SignalVision_v1.0.5.apk")
+          p.write_text(s, encoding="utf-8")
+          PY
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Link v1.0.5 release APK"
+            git push origin HEAD:main
           fi
