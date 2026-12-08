@@ -1,15 +1,15 @@
-name: Publish SignalVision 1.0.5 Public
+name: Publish SignalVision 1.0.6 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_v1.0.5.apk'
+      - 'SignalVision_1.0.6.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v1-0-5
+  group: publish-signalvision-v1-0-6
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,15 +25,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_v1.0.5.apk'
-          tag='v1.0.5'
+          file='SignalVision_1.0.6.apk'
+          tag='v1.0.6'
           test -s "$file"
-          test "$(git hash-object "$file")" = '43165044ee898c8a689eecb48d4220a6901d904f'
+          test "$(git hash-object "$file")" = '70c2b4bcab53d3f0178f53d22475a4fb8d755c66'
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          badging="$("$aapt" dump badging "$file")"
+          printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='10' versionName='1.0.6'"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$file" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.5 Public' --notes 'Накопительные карты покрытия Wi-Fi и мобильной связи 2G–5G, спутник и гибрид Яндекс Карт, поиск и анализ Wi-Fi, лаборатория точности, расширенный обмен OPTIC и улучшения конфиденциальности. Публичная редакция; Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146403905' --latest
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.6 Public' --notes 'Единая адаптивная политика Wi-Fi, автоматическая перепроверка окон USB-приёма, звуковой радар, оценка актуальности сетей и расширенная инженерная диагностика. Экспериментальная диагностика новых адаптеров без радиоприёма. Публичная редакция; Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146419272' --latest
           fi
       - name: Update README download link after publication
         shell: bash
@@ -43,13 +48,16 @@ jobs:
           from pathlib import Path
           p = Path("README.md")
           s = p.read_text(encoding="utf-8")
-          s = s.replace("https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_v1.0.5.apk", "https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.5/SignalVision_v1.0.5.apk")
+          link = "[Скачать APK 1.0.6 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.6/SignalVision_1.0.6.apk)"
+          anchor = "[Скачать APK 1.0.6 на 4PDA]"
+          if link not in s:
+              s = s.replace(anchor, link + " · " + anchor, 1)
           p.write_text(s, encoding="utf-8")
           PY
           if ! git diff --quiet -- README.md; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add README.md
-            git commit -m "Link v1.0.5 release APK"
+            git commit -m "Link v1.0.6 release APK"
             git push origin HEAD:main
           fi
