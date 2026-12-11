@@ -1,15 +1,15 @@
-name: Publish SignalVision 1.0.6 Public
+name: Publish SignalVision 1.0.7 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_1.0.6.apk'
+      - 'SignalVision_1.0.7.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v1-0-6
+  group: publish-signalvision-v1-0-7
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,20 +25,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_1.0.6.apk'
-          tag='v1.0.6'
+          file='SignalVision_1.0.7.apk'
+          tag='v1.0.7'
           test -s "$file"
-          test "$(git hash-object "$file")" = '70c2b4bcab53d3f0178f53d22475a4fb8d755c66'
+          test "$(git hash-object "$file")" = '6ecef29bc6ad5f5da3e85d0c9f8e94dd3214cbe1'
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
           badging="$("$aapt" dump badging "$file")"
-          printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='10' versionName='1.0.6'"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='11' versionName='1.0.7'"
+          if unzip -Z1 "$file" | grep -Ei '(^|/)(mt7612|mt7662)[^/]*\.(bin|fw) "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$file" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.6 Public' --notes 'Единая адаптивная политика Wi-Fi, автоматическая перепроверка окон USB-приёма, звуковой радар, оценка актуальности сетей и расширенная инженерная диагностика. Экспериментальная диагностика новых адаптеров без радиоприёма. Публичная редакция; Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146419272' --latest
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.7 Public' --notes 'Добавлены режим «Излучение» с радиальными диаграммами по замерам, общее покрытие источников и ручной замер расстояния. Доработаны ориентация карты, звуковой радар, список источников, интерфейс и обучение. Экспорт Public ограничен агрегированными измерительными ячейками. Экспериментальная поддержка MediaTek MT7612U (2,4/5 ГГц) реализована, но недоступна в публичной версии из-за нерешённых лицензионных вопросов. Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054' --latest
           fi
       - name: Update README download link after publication
         shell: bash
@@ -48,8 +48,40 @@ jobs:
           from pathlib import Path
           p = Path("README.md")
           s = p.read_text(encoding="utf-8")
-          link = "[Скачать APK 1.0.6 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.6/SignalVision_1.0.6.apk)"
-          anchor = "[Скачать APK 1.0.6 на 4PDA]"
+          link = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.7/SignalVision_1.0.7.apk)"
+          old = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_1.0.7.apk)"
+          if link not in s:
+              assert old in s, "README download link not found"
+              s = s.replace(old, link, 1)
+          p.write_text(s, encoding="utf-8")
+          PY
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Link v1.0.7 release APK"
+            git push origin HEAD:main
+          fi
+; then
+            echo "Unexpected MT7612U firmware in Public APK" >&2
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
+            cmp "$file" "$RUNNER_TEMP/verify/$file"
+          else
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.7 Public' --notes 'Добавлены режим «Излучение» с радиальными диаграммами по замерам, общее покрытие источников и ручной замер расстояния. Доработаны ориентация карты, звуковой радар, список источников, интерфейс и обучение. Экспорт Public ограничен агрегированными измерительными ячейками. Экспериментальная поддержка MediaTek MT7612U (2,4/5 ГГц) реализована, но недоступна в публичной версии из-за нерешённых лицензионных вопросов. Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054' --latest
+          fi
+      - name: Update README download link after publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          s = p.read_text(encoding="utf-8")
+          link = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.7/SignalVision_1.0.7.apk)"
+          anchor = "[Скачать APK 1.0.7 на 4PDA]"
           if link not in s:
               s = s.replace(anchor, link + " · " + anchor, 1)
           p.write_text(s, encoding="utf-8")
@@ -58,6 +90,6 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add README.md
-            git commit -m "Link v1.0.6 release APK"
+            git commit -m "Link v1.0.7 release APK"
             git push origin HEAD:main
           fi
