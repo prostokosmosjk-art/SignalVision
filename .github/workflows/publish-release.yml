@@ -34,36 +34,9 @@ jobs:
           test -x "$aapt"
           badging="$("$aapt" dump badging "$file")"
           printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='11' versionName='1.0.7'"
-          if unzip -Z1 "$file" | grep -Ei '(^|/)(mt7612|mt7662)[^/]*\.(bin|fw) "$tag" >/dev/null 2>&1; then
-            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
-            cmp "$file" "$RUNNER_TEMP/verify/$file"
-          else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.7 Public' --notes 'Добавлены режим «Излучение» с радиальными диаграммами по замерам, общее покрытие источников и ручной замер расстояния. Доработаны ориентация карты, звуковой радар, список источников, интерфейс и обучение. Экспорт Public ограничен агрегированными измерительными ячейками. Экспериментальная поддержка MediaTek MT7612U (2,4/5 ГГц) реализована, но недоступна в публичной версии из-за нерешённых лицензионных вопросов. Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054' --latest
-          fi
-      - name: Update README download link after publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("README.md")
-          s = p.read_text(encoding="utf-8")
-          link = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.7/SignalVision_1.0.7.apk)"
-          old = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_1.0.7.apk)"
-          if link not in s:
-              assert old in s, "README download link not found"
-              s = s.replace(old, link, 1)
-          p.write_text(s, encoding="utf-8")
-          PY
-          if ! git diff --quiet -- README.md; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add README.md
-            git commit -m "Link v1.0.7 release APK"
-            git push origin HEAD:main
-          fi
-; then
-            echo "Unexpected MT7612U firmware in Public APK" >&2
+          entries="$(unzip -Z1 "$file")"
+          if grep -Ei '(^|/)(mt7612|mt7662)[^/]*\.(bin|fw)$' <<< "$entries"; then
+            echo 'Unexpected MT7612U firmware in Public APK' >&2
             exit 1
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -78,18 +51,18 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("README.md")
-          s = p.read_text(encoding="utf-8")
-          link = "[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.7/SignalVision_1.0.7.apk)"
-          anchor = "[Скачать APK 1.0.7 на 4PDA]"
+          p = Path('README.md')
+          s = p.read_text(encoding='utf-8')
+          link = '[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.7/SignalVision_1.0.7.apk)'
+          old = '[Скачать APK 1.0.7 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_1.0.7.apk)'
           if link not in s:
-              s = s.replace(anchor, link + " · " + anchor, 1)
-          p.write_text(s, encoding="utf-8")
+              assert old in s, 'README download link not found'
+              p.write_text(s.replace(old, link, 1), encoding='utf-8')
           PY
           if ! git diff --quiet -- README.md; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add README.md
-            git commit -m "Link v1.0.7 release APK"
+            git commit -m 'Link v1.0.7 release APK'
             git push origin HEAD:main
           fi
