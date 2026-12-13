@@ -8,7 +8,7 @@ SignalVision — приложение для пространственного 
 
 Актуальная публичная версия: **2.1.0** (13.12.2026) · Android 8.0+.
 
-[Скачать APK 2.1.0 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_2.1.0.apk) · [Релизы GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
+[Скачать APK 2.1.0 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v2.1.0/SignalVision_2.1.0.apk) · [Релизы GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
 
 > Распространение версий 1.0–1.0.3 разработчиком прекращено. Рекомендуется актуальная публичная редакция. Начиная с 1.0.4 используется отдельное имя пакета; данные более ранних версий автоматически не переносятся.
 
