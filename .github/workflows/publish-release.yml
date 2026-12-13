@@ -1,15 +1,15 @@
-name: Publish SignalVision 1.0.9 Public
+name: Publish SignalVision 2.1.0 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_1.0.9.apk'
+      - 'SignalVision_2.1.0.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v1-0-9
+  group: publish-signalvision-v2-1-0
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,16 +25,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_1.0.9.apk'
-          tag='v1.0.9'
+          file='SignalVision_2.1.0.apk'
+          tag='v2.1.0'
           test -s "$file"
-          test "$(git hash-object "$file")" = '7f7b904c4ea32d25b1b171628d84e24c628f797c'
-          printf '%s  %s\n' 'cf2b79ce56bff8b2a5ce6483bdf6e91562e86994a1e3e34e6784de021caf03cf' "$file" | sha256sum -c -
+          test "$(git hash-object "$file")" = '5a1eef2d4334e0ea735ffb2c13f6a3c0c36034da'
+          printf '%s  %s\n' '2ec84c29a7e707b7a037a3324953ba43ebee7b21c0809b709cb5346758018605' "$file" | sha256sum -c -
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
           badging="$("$aapt" dump badging "$file")"
-          printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='13' versionName='1.0.9'"
+          printf '%s\n' "$badging" | grep -F "package: name='ru.jkonly.signalvision.publicedition' versionCode='14' versionName='2.1.0'"
+          apksigner="$(dirname "$aapt")/apksigner"
+          "$apksigner" verify "$file"
           entries="$(unzip -Z1 "$file")"
           if grep -Ei '(^|/)(mt7612|mt7662)[^/]*\.(bin|fw)$' <<< "$entries"; then
             echo 'Unexpected MT7612U firmware in Public APK' >&2
@@ -44,11 +46,15 @@ jobs:
             echo 'Unexpected CU experimental firmware in Public APK' >&2
             exit 1
           fi
+          if grep -E '^assets/(cu_local/|phone_radio/)' <<< "$entries"; then
+            echo 'Unexpected non-Public assets' >&2
+            exit 1
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$file" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.9 Public' --notes 'Добавлены Ping-анализатор с графиками RTT, потерями и джиттером, магнитная карта и экспериментальное магнитное позиционирование. Единая накопительная радиокарта для гибридного позиционирования, новая цветовая шкала Wi-Fi, улучшенное комнатное излучение и общее покрытие при GPS-записи. Обновлены карманный режим, сетевые инструменты, ZIP/CSV-экспорт слоёв и USB-диагностика, в том числе RTL8188CUS (без прямого радиоприёма). Приглашаем владельцев USB Wi-Fi-адаптеров присылать технические TXT-отчёты. Аппаратный PSD и новые неподтверждённые радиодрайверы в Public не включены. Android 8.0+. Лицензионный аудит сторонних компонентов не завершён; подробности в README. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146485213' --latest
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.0 Public' --notes 'Радиолаборатория: анализ каналов телефона и USB, непрерывный экспериментальный аппаратный PSD совместимых RTL8188E с панорамой, удержанием пиков, историей и звуком. Приоритетный приём на канале выбранной сети для совместимых RTL8188E, автоматический возврат к полному обзору. Опрос RSSI подключённой сети телефона каждые 500 мс для звукового радара. Улучшены адаптивное сканирование, магнитная карта, радиокарты, обмен агрегированным покрытием с ОптикСхемой и меню инструментов. Исправлены групповой выбор и удаление предварительных обнаружений, сохранение диагностических файлов. PSD показывает относительные отсчёты, не калиброванную мощность. Android 8.0+. Совместимость и ограничения — в README. Обсуждение: https://4pda.to/forum/index.php?showtopic=1131054' --latest
           fi
       - name: Update README download link after publication
         shell: bash
@@ -58,8 +64,8 @@ jobs:
           from pathlib import Path
           p = Path('README.md')
           s = p.read_text(encoding='utf-8')
-          link = '[Скачать APK 1.0.9 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.9/SignalVision_1.0.9.apk)'
-          old = '[Скачать APK 1.0.9 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_1.0.9.apk)'
+          link = '[Скачать APK 2.1.0 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v2.1.0/SignalVision_2.1.0.apk)'
+          old = '[Скачать APK 2.1.0 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_2.1.0.apk)'
           if link not in s:
               assert old in s, 'README download link not found'
               p.write_text(s.replace(old, link, 1), encoding='utf-8')
@@ -68,6 +74,6 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add README.md
-            git commit -m 'Link v1.0.9 release APK'
+            git commit -m 'Link v2.1.0 release APK'
             git push origin HEAD:main
           fi
