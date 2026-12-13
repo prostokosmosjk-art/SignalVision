@@ -40,34 +40,7 @@ jobs:
             echo 'Unexpected MT7612U firmware in Public APK' >&2
             exit 1
           fi
-          if grep -Ei '(^|/)(rtl8192cufw[^/]*|rtl8188cus[^/]*)\.(bin|fw) >/dev/null 2>&1; then
-            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
-            cmp "$file" "$RUNNER_TEMP/verify/$file"
-          else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.9 Public' --notes 'Добавлены Ping-анализатор с графиками RTT, потерями и джиттером, магнитная карта и экспериментальное магнитное позиционирование. Единая накопительная радиокарта для гибридного позиционирования, новая цветовая шкала Wi-Fi, улучшенное комнатное излучение и общее покрытие при GPS-записи. Обновлены карманный режим, сетевые инструменты, ZIP/CSV-экспорт слоёв и USB-диагностика, в том числе RTL8188CUS (без прямого радиоприёма). Приглашаем владельцев USB Wi-Fi-адаптеров присылать технические TXT-отчёты. Аппаратный PSD и новые неподтверждённые радиодрайверы в Public не включены. Android 8.0+. Лицензионный аудит сторонних компонентов не завершён; подробности в README. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146485213' --latest
-          fi
-      - name: Update README download link after publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('README.md')
-          s = p.read_text(encoding='utf-8')
-          link = '[Скачать APK 1.0.9 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v1.0.9/SignalVision_1.0.9.apk)'
-          old = '[Скачать APK 1.0.9 на GitHub](https://github.com/prostokosmosjk-art/SignalVision/raw/refs/heads/main/SignalVision_1.0.9.apk)'
-          if link not in s:
-              assert old in s, 'README download link not found'
-              p.write_text(s.replace(old, link, 1), encoding='utf-8')
-          PY
-          if ! git diff --quiet -- README.md; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add README.md
-            git commit -m 'Link v1.0.9 release APK'
-            git push origin HEAD:main
-          fi
- <<< "$entries"; then
+          if grep -Ei '(^|/)(rtl8192cufw[^/]*|rtl8188cus[^/]*)\.(bin|fw)$' <<< "$entries"; then
             echo 'Unexpected CU experimental firmware in Public APK' >&2
             exit 1
           fi
@@ -75,7 +48,7 @@ jobs:
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$file" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.9 Public' --notes 'Добавлены режим «Излучение» с радиальными диаграммами по замерам, общее покрытие источников и ручной замер расстояния. Доработаны ориентация карты, звуковой радар, список источников, интерфейс и обучение. Экспорт Public ограничен агрегированными измерительными ячейками. Экспериментальная поддержка MediaTek MT7612U (2,4/5 ГГц) реализована, но недоступна в публичной версии из-за нерешённых лицензионных вопросов. Android 8.0+. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054' --latest
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 1.0.9 Public' --notes 'Добавлены Ping-анализатор с графиками RTT, потерями и джиттером, магнитная карта и экспериментальное магнитное позиционирование. Единая накопительная радиокарта для гибридного позиционирования, новая цветовая шкала Wi-Fi, улучшенное комнатное излучение и общее покрытие при GPS-записи. Обновлены карманный режим, сетевые инструменты, ZIP/CSV-экспорт слоёв и USB-диагностика, в том числе RTL8188CUS (без прямого радиоприёма). Приглашаем владельцев USB Wi-Fi-адаптеров присылать технические TXT-отчёты. Аппаратный PSD и новые неподтверждённые радиодрайверы в Public не включены. Android 8.0+. Лицензионный аудит сторонних компонентов не завершён; подробности в README. Подробнее: https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146485213' --latest
           fi
       - name: Update README download link after publication
         shell: bash
