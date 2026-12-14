@@ -1,15 +1,15 @@
-name: Publish SignalVision 2.1.1 Public
+name: Publish SignalVision 2.1.2 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'archive/SignalVision_2.1.1.apk'
+      - 'archive/SignalVision_2.1.2.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v2-1-1
+  group: publish-signalvision-v2-1-2
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,38 +25,44 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_2.1.1.apk'
-          tag='v2.1.1'
+          file='SignalVision_2.1.2.apk'
+          tag='v2.1.2'
           source="archive/$file"
           test -s "$source"
-          test "$(git hash-object "$source")" = '37be2cad4637f15f248258a7dd8700137356be10'
+          test "$(git hash-object "$source")" = '4b456e4dc3b710479c0d8e0c825369104d2232ed'
           sha256sum "$source"
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
           badging="$("$aapt" dump badging "$source")"
-          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.1'"
+          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='16' versionName='2\.1\.2'"
           apksigner="$(dirname "$aapt")/apksigner"
           "$apksigner" verify "$source"
+          previous="archive/SignalVision_2.1.1.apk"
+          test "$(git hash-object "$previous")" = '37be2cad4637f15f248258a7dd8700137356be10'
+          "$apksigner" verify --print-certs "$previous" > "$RUNNER_TEMP/previous-certs.txt"
+          "$apksigner" verify --print-certs "$source" > "$RUNNER_TEMP/current-certs.txt"
+          grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' "$RUNNER_TEMP/previous-certs.txt" | sort > "$RUNNER_TEMP/previous-signers.txt"
+          grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' "$RUNNER_TEMP/current-certs.txt" | sort > "$RUNNER_TEMP/current-signers.txt"
+          diff -u "$RUNNER_TEMP/previous-signers.txt" "$RUNNER_TEMP/current-signers.txt"
           cat > "$RUNNER_TEMP/signalvision-release-notes.md" <<'NOTES'
-          Android 8.0+ · Public · 14.12.2026
+          Android 8.0+ · Public · 15.12.2026
           
-          - Ускорена обработка свежих Wi-Fi-замеров для GPS-радиокарт и обследования помещений; улучшены адаптивное ожидание и обработка запоздалых результатов Android.
-          - Расширен приоритетный USB-приём выбранной сети для RTL8187L/B и RT3070/RT537x. Добавлен автотест RX с проверкой окон до 20 мс.
-          - Переработана визуализация PSD: контрастная стабильная шкала, детализированный водопад с буфером 330 отсчётов вместо 60, обновление графиков при перемотке.
-          - Расширена история спектра, добавлены адаптивный фон, события всплесков, звуковая индикация, ZIP-экспорт числовой истории и автотест PSD.
-          - Добавлены экспериментальные RX/PSD RTL8188CUS (Android 13+) и RX MT7612U (2,4/5 ГГц). Аппаратные испытания продолжаются.
-          - Добавлен IPTV-анализатор с MPEG-TS и незашифрованным HLS/M3U8, импортом плейлистов и автоматическим запуском анализа канала. Улучшен Ping и добавлена сравнительная оценка качества сети.
-          - Упорядочены меню карты, USB и сетевых инструментов; улучшены стабильность, сохранение отчётов и совместимость с Android 8–10.
+          - Добавлено автоматическое восстановление USB-соединения при случайном отключении адаптера с возобновлением измерений GPS, «Помещение» и PSD. Ручной STOP отменяет восстановление.
+          - Добавлена диаграмма каналов Wi-Fi смартфона под аппаратным спектром PSD без переключения USB-адаптера.
+          - Реализовано интерактивное выделение сетей на частотном графике; улучшена читаемость перекрывающихся подписей.
+          - Усилена защита длительных USB-сеансов от ограничений энергосбережения Android.
+          - Улучшены безопасная остановка, повторная инициализация и переподключение USB-адаптеров, расширена диагностика причин прерывания измерений.
+          - Обновлён интерфейс IPTV-анализатора: сводка и графики.
+          - Исправлены ошибки и повышена стабильность работы.
           
-          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146508994).
+          [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054).
           
           Экспериментальные USB-драйверы и PSD требуют аппаратных испытаний; PSD отображает относительные отсчёты, не калиброванную мощность. Подробности и ограничения — в README.
-          
           NOTES
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$source" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.1 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
+            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.2 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
           fi
