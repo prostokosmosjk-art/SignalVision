@@ -44,7 +44,7 @@ jobs:
           "$apksigner" verify --print-certs "$source" > "$RUNNER_TEMP/current-certs.txt"
           cat "$RUNNER_TEMP/previous-certs.txt" "$RUNNER_TEMP/current-certs.txt"
           for kind in previous current; do
-            sed -nE 's/^[[:space:]]*Signer #[0-9]+ certificate SHA-256 digest:[[:space:]]*([[:xdigit:]]{64})[[:space:]]*$/\1/p' "$RUNNER_TEMP/$kind-certs.txt" | tr 'A-F' 'a-f' | sort > "$RUNNER_TEMP/$kind-signers.txt"
+            sed -nE 's/^[[:space:]]*(Signer #[0-9]+|V[0-9.]+ Signer:)[[:space:]]+certificate SHA-256 digest:[[:space:]]*([[:xdigit:]]{64})[[:space:]]*$/\2/p' "$RUNNER_TEMP/$kind-certs.txt" | tr 'A-F' 'a-f' | sort > "$RUNNER_TEMP/$kind-signers.txt"
             test -s "$RUNNER_TEMP/$kind-signers.txt" || { echo "No certificate digest parsed for $kind"; exit 1; }
           done
           diff -u "$RUNNER_TEMP/previous-signers.txt" "$RUNNER_TEMP/current-signers.txt"
