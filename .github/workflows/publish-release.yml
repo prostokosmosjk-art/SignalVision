@@ -1,0 +1,61 @@
+name: Publish SignalVision 2.1.1 Public
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release.yml'
+      - 'SignalVision_2.1.1.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-signalvision-v2-1-1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify and publish current APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          file='SignalVision_2.1.1.apk'
+          tag='v2.1.1'
+          test -s "$file"
+          test "$(git hash-object "$file")" = '37be2cad4637f15f248258a7dd8700137356be10'
+          sha256sum "$file"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          badging="$("$aapt" dump badging "$file")"
+          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.1'"
+          apksigner="$(dirname "$aapt")/apksigner"
+          "$apksigner" verify "$file"
+          cat > "$RUNNER_TEMP/signalvision-release-notes.md" <<'NOTES'
+          Android 8.0+ · Public · 14.12.2026
+          
+          - Ускорена обработка свежих Wi-Fi-замеров для GPS-радиокарт и обследования помещений; улучшены адаптивное ожидание и обработка запоздалых результатов Android.
+          - Расширен приоритетный USB-приём выбранной сети для RTL8187L/B и RT3070/RT537x. Добавлен автотест RX с проверкой окон до 20 мс.
+          - Переработана визуализация PSD: контрастная стабильная шкала, детализированный водопад с буфером 330 отсчётов вместо 60, обновление графиков при перемотке.
+          - Расширена история спектра, добавлены адаптивный фон, события всплесков, звуковая индикация, ZIP-экспорт числовой истории и автотест PSD.
+          - Добавлены экспериментальные RX/PSD RTL8188CUS (Android 13+) и RX MT7612U (2,4/5 ГГц). Аппаратные испытания продолжаются.
+          - Добавлен IPTV-анализатор с MPEG-TS и незашифрованным HLS/M3U8, импортом плейлистов и автоматическим запуском анализа канала. Улучшен Ping и добавлена сравнительная оценка качества сети.
+          - Упорядочены меню карты, USB и сетевых инструментов; улучшены стабильность, сохранение отчётов и совместимость с Android 8–10.
+          
+          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146508994).
+          
+          Экспериментальные USB-драйверы и PSD требуют аппаратных испытаний; PSD отображает относительные отсчёты, не калиброванную мощность. Подробности и ограничения — в README.
+          
+          NOTES
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
+            cmp "$file" "$RUNNER_TEMP/verify/$file"
+          else
+            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.1 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
+          fi
