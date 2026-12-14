@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'SignalVision_2.1.1.apk'
+      - 'archive/SignalVision_2.1.1.apk'
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,16 +27,17 @@ jobs:
           set -euo pipefail
           file='SignalVision_2.1.1.apk'
           tag='v2.1.1'
-          test -s "$file"
-          test "$(git hash-object "$file")" = '37be2cad4637f15f248258a7dd8700137356be10'
-          sha256sum "$file"
+          source="archive/$file"
+          test -s "$source"
+          test "$(git hash-object "$source")" = '37be2cad4637f15f248258a7dd8700137356be10'
+          sha256sum "$source"
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
-          badging="$("$aapt" dump badging "$file")"
+          badging="$("$aapt" dump badging "$source")"
           printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.1'"
           apksigner="$(dirname "$aapt")/apksigner"
-          "$apksigner" verify "$file"
+          "$apksigner" verify "$source"
           cat > "$RUNNER_TEMP/signalvision-release-notes.md" <<'NOTES'
           Android 8.0+ · Public · 14.12.2026
           
@@ -55,7 +56,7 @@ jobs:
           NOTES
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
-            cmp "$file" "$RUNNER_TEMP/verify/$file"
+            cmp "$source" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$file" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.1 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
+            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.1 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
           fi
