@@ -12,6 +12,46 @@ SignalVision — приложение для пространственной в
 
 > Распространение версий 1.0–1.0.3 разработчиком прекращено. Рекомендуется актуальная публичная редакция. Начиная с 1.0.4 используется отдельное имя пакета; данные более ранних версий автоматически не переносятся.
 
+## Скриншоты
+
+<details>
+<summary>Открыть галерею скриншотов SignalVision (11 изображений)</summary>
+
+**Радиолаборатория и данные**
+
+<p align="center">
+  <a href="screenshots/IMG_20261215_193110.jpg"><img src="screenshots/IMG_20261215_193110.jpg" width="45%" alt="Радиолаборатория и данные"></a>
+  <a href="screenshots/IMG_20261215_193228.jpg"><img src="screenshots/IMG_20261215_193228.jpg" width="45%" alt="Радиолаборатория и данные"></a>
+</p>
+
+**Диагностика IPTV и сети**
+
+<p align="center">
+  <a href="screenshots/IMG_20261215_193339.jpg"><img src="screenshots/IMG_20261215_193339.jpg" width="30%" alt="Диагностика IPTV и сети"></a>
+  <a href="screenshots/IMG_20261215_193428.jpg"><img src="screenshots/IMG_20261215_193428.jpg" width="30%" alt="Диагностика IPTV и сети"></a>
+  <a href="screenshots/IMG_20261215_193519.jpg"><img src="screenshots/IMG_20261215_193519.jpg" width="30%" alt="Диагностика IPTV и сети"></a>
+</p>
+
+**Анализ Wi-Fi и PSD**
+
+<p align="center">
+  <a href="screenshots/IMG_20261215_210708.jpg"><img src="screenshots/IMG_20261215_210708.jpg" width="45%" alt="Анализ Wi-Fi и PSD"></a>
+  <a href="screenshots/IMG_20261215_210721.jpg"><img src="screenshots/IMG_20261215_210721.jpg" width="45%" alt="Анализ Wi-Fi и PSD"></a>
+</p>
+
+**Другие экраны приложения**
+
+<p align="center">
+  <a href="screenshots/IMG_20261212_211653.jpg"><img src="screenshots/IMG_20261212_211653.jpg" width="23%" alt="Другие экраны приложения"></a>
+  <a href="screenshots/IMG_20261213_101710.jpg"><img src="screenshots/IMG_20261213_101710.jpg" width="23%" alt="Другие экраны приложения"></a>
+  <a href="screenshots/IMG_20261215_022907.jpg"><img src="screenshots/IMG_20261215_022907.jpg" width="23%" alt="Другие экраны приложения"></a>
+  <a href="screenshots/IMG_20261215_022950.jpg"><img src="screenshots/IMG_20261215_022950.jpg" width="23%" alt="Другие экраны приложения"></a>
+</p>
+
+</details>
+
+[Все скриншоты в отдельной папке](screenshots/).
+
 ## Возможности
 
 - **Wi-Fi:** обнаружение сетей, поиск по SSID и BSSID, анализ каналов с интерактивным выделением сети, уровень сигнала, режим «Проследить» с приоритетным приёмом выбранного канала на совместимых RTL8188E, RTL8187L/B и RT3070/RT537x, звуковой радар открытых и известных сетей, фильтры открытых, защищённых и личных сетей.
