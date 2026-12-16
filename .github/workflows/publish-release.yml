@@ -1,15 +1,15 @@
-name: Publish SignalVision 2.1.3 Public
+name: Publish SignalVision 2.1.4 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'archive/SignalVision_2.1.3.apk'
+      - 'archive/SignalVision_2.1.4.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v2-1-3
+  group: publish-signalvision-v2-1-4
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,21 +25,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_2.1.3.apk'
-          tag='v2.1.3'
+          file='SignalVision_2.1.4.apk'
+          tag='v2.1.4'
           source="archive/$file"
           test -s "$source"
-          test "$(git hash-object "$source")" = '6658f58954f620e2b51d47e6cb5feecfb8d2d3ad'
+          test "$(git hash-object "$source")" = '7dc330ae36cee728ec7916c42239c846ee9aebdf'
           sha256sum "$source"
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
           badging="$("$aapt" dump badging "$source")"
-          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='17' versionName='2\.1\.3'"
+          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.4'"
+          version_code="$(printf '%s\n' "$badging" | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\1/p")"
+          test "$version_code" -gt 17
           apksigner="$(dirname "$aapt")/apksigner"
           "$apksigner" verify "$source"
-          previous="archive/SignalVision_2.1.2.apk"
-          test "$(git hash-object "$previous")" = '4b456e4dc3b710479c0d8e0c825369104d2232ed'
+          previous="archive/SignalVision_2.1.3.apk"
+          test "$(git hash-object "$previous")" = '6658f58954f620e2b51d47e6cb5feecfb8d2d3ad'
           "$apksigner" verify --print-certs "$previous" > "$RUNNER_TEMP/previous-certs.txt"
           "$apksigner" verify --print-certs "$source" > "$RUNNER_TEMP/current-certs.txt"
           cat "$RUNNER_TEMP/previous-certs.txt" "$RUNNER_TEMP/current-certs.txt"
@@ -49,20 +51,22 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/previous-signers.txt" "$RUNNER_TEMP/current-signers.txt"
           cat > "$RUNNER_TEMP/signalvision-release-notes.md" <<'NOTES'
-          Android 8.0+ · Public · 15.12.2026
+          Android 8.0+ · Public · 16.12.2026
 
-          - Упорядочены меню инструментов и радиолаборатории.
-          - Добавлен график истории RSSI выбранной Wi-Fi-сети в анализаторе каналов; улучшена идентификация сетей по BSSID.
-          - Оптимизировано блочное чтение сохранённой истории аппаратного PSD.
-          - Исправлены ошибки USB и интерфейса.
+          - Совместное накопительное уточнение расположения источников по замерам встроенного Wi-Fi и USB-приёмника с учётом разницы чувствительности.
+          - Проверка устойчивости расчётов, фоновое уточнение без изменения исходных RSSI, отдельных карт и вручную закреплённых координат.
+          - USB-драйверы вынесены в JKOnly USB Radio. Для встроенного Wi-Fi дополнительный APK не нужен.
+          - Добавлены индикаторы выполнения экспорта OPTIC, ZIP и накопленного покрытия.
 
-          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146525141).
+          **Для прямого USB-приёма и аппаратного PSD:** [скачать JKOnly USB Radio APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.4/JKOnly_USB_Radio_2.1.4.apk) · [релиз модуля](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/tag/v2.1.4). Требуется совместимая версия с совпадающей подписью.
 
-          Экспериментальные USB-драйверы и PSD требуют аппаратных испытаний; PSD отображает относительные отсчёты, не калиброванную мощность. Подробности и ограничения — в README.
+          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146541452).
+
+          Расчётные координаты являются оценками. Экспериментальные USB-драйверы и PSD требуют аппаратных испытаний; PSD отображает относительные отсчёты, не калиброванную мощность. Проверка лицензий сторонних компонентов продолжается.
           NOTES
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$source" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.3 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
+            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.4 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
           fi
