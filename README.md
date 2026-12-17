@@ -17,12 +17,13 @@ SignalVision — приложение для пространственной в
 ## Скриншоты
 
 <p align="center">
-  <a href="screenshots/IMG_20261217_181258.jpg"><img src="screenshots/IMG_20261217_181258.jpg" width="46%" alt="SignalVision 2.1.5 — GPS-слежение и карта излучения"></a>
-  <a href="screenshots/IMG_20261217_180247.jpg"><img src="screenshots/IMG_20261217_180247.jpg" width="46%" alt="SignalVision 2.1.5 — обследование помещения"></a>
+  <a href="screenshots/IMG_20261217_181258.jpg"><img src="screenshots/IMG_20261217_181258.jpg" width="30%" alt="SignalVision 2.1.5 — GPS-слежение и карта излучения"></a>
+  <a href="screenshots/IMG_20261217_180247.jpg"><img src="screenshots/IMG_20261217_180247.jpg" width="30%" alt="SignalVision 2.1.5 — обследование помещения"></a>
+  <a href="screenshots/IMG_20261215_210708.jpg"><img src="screenshots/IMG_20261215_210708.jpg" width="30%" alt="Анализ Wi-Fi и PSD"></a>
 </p>
 
 <details>
-<summary>Открыть предыдущие скриншоты SignalVision (11 изображений)</summary>
+<summary>Открыть предыдущие скриншоты SignalVision (10 изображений)</summary>
 
 **Радиолаборатория и данные**
 
@@ -42,7 +43,6 @@ SignalVision — приложение для пространственной в
 **Анализ Wi-Fi и PSD**
 
 <p align="center">
-  <a href="screenshots/IMG_20261215_210708.jpg"><img src="screenshots/IMG_20261215_210708.jpg" width="45%" alt="Анализ Wi-Fi и PSD"></a>
   <a href="screenshots/IMG_20261215_210721.jpg"><img src="screenshots/IMG_20261215_210721.jpg" width="45%" alt="Анализ Wi-Fi и PSD"></a>
 </p>
 
