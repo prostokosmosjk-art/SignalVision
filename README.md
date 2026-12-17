@@ -8,7 +8,7 @@ SignalVision — приложение для пространственной в
 
 Актуальная публичная версия: **2.1.5** (17.12.2026) · Android 8.0+.
 
-[Скачать APK на GitHub](https://github.com/prostokosmosjk-art/SignalVision/releases/latest) · [Все версии](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
+[Скачать APK SignalVision 2.1.5](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v2.1.5/SignalVision_2.1.5.apk) · [Все версии](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
 
 **Для внешних USB Wi-Fi-адаптеров (RX/PSD):** [Скачать JKOnly USB Radio APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.5/JKOnly_USB_Radio_2.1.5.apk) · [Релизы USB Radio](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases) · [Тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1131839#entry146541032). Для встроенного Wi-Fi установка дополнительного приложения не требуется. Для прямого USB-приёма и аппаратного PSD необходим совместимый модуль с совпадающим сертификатом подписи.
 
