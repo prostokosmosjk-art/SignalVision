@@ -1,15 +1,15 @@
-name: Publish SignalVision 2.1.5 Public
+name: Publish SignalVision 2.1.6 Public
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-release.yml'
-      - 'archive/SignalVision_2.1.5.apk'
+      - 'archive/SignalVision_2.1.6.apk'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: publish-signalvision-v2-1-5
+  group: publish-signalvision-v2-1-6
   cancel-in-progress: false
 jobs:
   publish:
@@ -25,23 +25,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          file='SignalVision_2.1.5.apk'
-          tag='v2.1.5'
+          file='SignalVision_2.1.6.apk'
+          tag='v2.1.6'
           source="archive/$file"
           test -s "$source"
-          test "$(git hash-object "$source")" = '539485af82f6304a2ec5daa94127a125b2bf5068'
+          test "$(git hash-object "$source")" = '0be3bee7bf4607bb09fad1a9b5f5d2274e0509a4'
           sha256sum "$source"
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$aapt"
           badging="$("$aapt" dump badging "$source")"
-          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.5'"
+          printf '%s\n' "$badging" | grep -E "^package: name='ru\.jkonly\.signalvision\.publicedition' versionCode='[0-9]+' versionName='2\.1\.6'"
           version_code="$(printf '%s\n' "$badging" | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\1/p")"
           test "$version_code" -gt 18
           apksigner="$(dirname "$aapt")/apksigner"
           "$apksigner" verify "$source"
-          previous="archive/SignalVision_2.1.4.apk"
-          test "$(git hash-object "$previous")" = '7dc330ae36cee728ec7916c42239c846ee9aebdf'
+          previous="archive/SignalVision_2.1.5.apk"
+          test "$(git hash-object "$previous")" = '539485af82f6304a2ec5daa94127a125b2bf5068'
           "$apksigner" verify --print-certs "$previous" > "$RUNNER_TEMP/previous-certs.txt"
           "$apksigner" verify --print-certs "$source" > "$RUNNER_TEMP/current-certs.txt"
           cat "$RUNNER_TEMP/previous-certs.txt" "$RUNNER_TEMP/current-certs.txt"
@@ -51,18 +51,14 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/previous-signers.txt" "$RUNNER_TEMP/current-signers.txt"
           cat > "$RUNNER_TEMP/signalvision-release-notes.md" <<'NOTES'
-          Android 8.0+ · Public · 17.12.2026
+          Android 8.0+ · Public · 20.12.2026
           
-          - Добавлено опциональное двойное сканирование Wi-Fi телефона и USB RX: один маршрут, раздельные измерения и карты, совместное уточнение источников с учётом различий приёмников. По умолчанию выключено.
-          - Улучшен режим GPS-слежения: подсказки для дополнительных замеров, график RSSI, динамика сигнала, оценка качества обследования и отметка лучшего замера.
-          - Улучшены отображение меток, различение одноимённых сетей и статусы приёма при переключении источника.
-          - Оптимизированы отображение накопленных радиокарт и фоновый расчёт источников.
-          - Панель телефонных каналов в режиме аппаратного PSD теперь сворачивается и закрыта по умолчанию; добавлено предупреждение о возможных помехах.
-          - Сохранены имя пакета, накопленные данные, ограничения экспорта Public и совместимость с отдельным JKOnly USB Radio по протоколу Binder 55.
+          - Обновлена совместимость с JKOnly USB Radio 2.1.6, включая расширенный диапазон каналов RT3070 (1–13).
+          - Сохранены ограничения публичной редакции и отдельное имя пакета.
           
-          **Для прямого USB-приёма и аппаратного PSD:** [скачать JKOnly USB Radio 2.1.5 APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.5/JKOnly_USB_Radio_2.1.5.apk) · [релиз модуля](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/tag/v2.1.5). Требуется совместимая версия с совпадающей подписью. Для встроенного Wi-Fi дополнительный APK не нужен.
+          **Для прямого USB-приёма и аппаратного PSD:** [скачать JKOnly USB Radio 2.1.6 APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.6/JKOnly_USB_Radio_2.1.6.apk) · [релиз модуля](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/tag/v2.1.6). Требуется совместимая версия с совпадающей подписью. Для встроенного Wi-Fi дополнительный APK не нужен.
           
-          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054&view=findpost&p=146555979).
+          [Подробнее на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054).
           
           Расчётные координаты являются оценками. Скорость, точность и устойчивость совместного приёма требуют полевых испытаний. PSD отображает относительные отсчёты, не калиброванную мощность. Проверка лицензий сторонних компонентов продолжается.
           NOTES
@@ -70,5 +66,5 @@ jobs:
             gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP/verify"
             cmp "$source" "$RUNNER_TEMP/verify/$file"
           else
-            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.5 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
+            gh release create "$tag" "$source" --target "$(git rev-parse HEAD)" --title 'SignalVision 2.1.6 Public' --notes-file "$RUNNER_TEMP/signalvision-release-notes.md" --latest
           fi
