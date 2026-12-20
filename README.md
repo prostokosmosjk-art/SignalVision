@@ -6,11 +6,11 @@ SignalVision — приложение для пространственной в
 
 ## Скачать
 
-Актуальная публичная версия: **2.1.5** (17.12.2026) · Android 8.0+.
+Актуальная публичная версия: **2.1.6** (20.12.2026) · Android 8.0+.
 
-[Скачать APK SignalVision 2.1.5](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v2.1.5/SignalVision_2.1.5.apk) · [Все версии](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
+[Скачать APK SignalVision 2.1.6](https://github.com/prostokosmosjk-art/SignalVision/releases/download/v2.1.6/SignalVision_2.1.6.apk) · [Все версии](https://github.com/prostokosmosjk-art/SignalVision/releases) · [Обсуждение на 4PDA](https://4pda.to/forum/index.php?showtopic=1131054)
 
-**Для внешних USB Wi-Fi-адаптеров (RX/PSD):** [Скачать JKOnly USB Radio APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.5/JKOnly_USB_Radio_2.1.5.apk) · [Релизы USB Radio](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases) · [Тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1131839#entry146541032). Для встроенного Wi-Fi установка дополнительного приложения не требуется. Для прямого USB-приёма и аппаратного PSD необходим совместимый модуль с совпадающим сертификатом подписи.
+**Для внешних USB Wi-Fi-адаптеров (RX/PSD):** [Скачать JKOnly USB Radio APK](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases/download/v2.1.6/JKOnly_USB_Radio_2.1.6.apk) · [Релизы USB Radio](https://github.com/prostokosmosjk-art/JKOnly-USB-Radio/releases) · [Тема на 4PDA](https://4pda.to/forum/index.php?showtopic=1131839#entry146541032). Для встроенного Wi-Fi установка дополнительного приложения не требуется. Для прямого USB-приёма и аппаратного PSD необходим совместимый модуль с совпадающим сертификатом подписи.
 
 > Распространение версий 1.0–1.0.3 разработчиком прекращено. Рекомендуется актуальная публичная редакция. Начиная с 1.0.4 используется отдельное имя пакета; данные более ранних версий автоматически не переносятся.
 
@@ -150,6 +150,10 @@ PSD работает непрерывно до остановки. При слу
 Программа не предназначена для взлома сетей, подбора паролей, перехвата пользовательского трафика или нарушения работы оборудования связи. Пользователь отвечает за законность своих действий.
 
 ## Изменения
+
+**2.1.6 — 20.12.2026**
+
+- Обновлена совместимость с USB Radio 2.1.6, включая расширенный диапазон каналов RT3070 (1–13). Аппаратные испытания продолжаются.
 
 **2.1.5 — 17.12.2026**
 
